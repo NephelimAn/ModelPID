@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 import signal
-from threading import Event
+from threading import Eventп
 
 from transport.experiments import (run_experiments, export_simulation, export_braess,
                                    export_benchmark, scenario_events, SCENARIOS, DEFAULT_DEMANDS)

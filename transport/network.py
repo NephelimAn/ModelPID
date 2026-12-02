@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from math import hypot, inf
+from .config import DEFAULT_CONFIG
 
 
 @dataclass
@@ -14,6 +15,8 @@ class Road:
     free_time: float
     background: float = 0
     factor: float = 1
+    alpha: float = DEFAULT_CONFIG.alpha
+    beta: float = DEFAULT_CONFIG.beta
 
     @property
     def key(self):
@@ -22,11 +25,13 @@ class Road:
     def cost(self, flow=0):
         if self.factor <= 0:
             return inf
-        return self.free_time * (1 + .15 * ((self.background + flow) / (self.capacity * self.factor)) ** 4)
+        return self.free_time * (1 + self.alpha * ((self.background + flow) / (self.capacity * self.factor)) ** self.beta)
 
 
 class Network:
-    def __init__(self, scenario='normal', reconstructed=False):
+    def __init__(self, scenario='normal', reconstructed=False, config=DEFAULT_CONFIG):
+        if scenario not in ('normal', 'braess', 'free'):
+            raise ValueError('Неизвестный сценарий фона')
         self.nodes = dict(A=(-164, 810), B=(228, 885), C=(395, 915),
                           D=(-75, 415), E=(0, 0), F=(557, 93),
                           G=(510, 328), H=(265, 693))
@@ -46,11 +51,12 @@ class Network:
         ]
         for key, street, length, speed, lanes, capacity, time, reverse in specs:
             for k in ([key, key[::-1]] if reverse else [key]):
-                self.roads[k] = Road(*k, street, length, speed, lanes, capacity, time)
+                self.roads[k] = Road(*k, street, length, speed, lanes, capacity, time,
+                                     alpha=config.alpha, beta=config.beta)
         if scenario == 'braess':
             self.roads['DA'].background = 900
             self.roads['FG'].background = 600
-        else:
+        elif scenario != 'free':
             for road in self.roads.values():
                 road.background = (1800 if road.key in ('AB', 'BA', 'BC', 'CB') else
                                    1200 if road.key in ('AD', 'DA', 'DE', 'ED') else

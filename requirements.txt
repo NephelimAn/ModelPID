@@ -1,1 +1,2 @@
-# Только стандартная библиотека Python 3.10+; для GUI требуется Tkinter.
+# Python 3.10+ и Tkinter; Matplotlib нужен для графиков PNG/SVG.
+matplotlib>=3.9,<4
